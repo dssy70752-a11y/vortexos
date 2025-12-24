@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Vortex OS</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;700&family=Cairo:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- SYSTEM SPLASH -->
+    <div id="sys-splash" class="splash-layer">
+        <div class="splash-content">
+            <h1 class="logo-text">VORTEX</h1>
+            <div id="splash-status" class="splash-loader">Initializing Core...</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP ROOT (BLUR TARGET) -->
+    <div id="root" class="app-root" style="display:none;">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">V</div>
+
+            <div class="side-actions">
+                <button id="btn-settings" class="icon-btn" title="Settings">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="user-dock" id="my-dock">
+                <img id="my-mini-av" src="" alt="Me">
+            </div>
+        </aside>
+
+        <!-- CHAT AREA -->
+        <main class="chat-stage">
+            <header class="chat-header">
+                <div class="header-info">
+                    <h2 class="room-title"># <span data-i18n="general">General</span></h2>
+                    <div id="typing-indicator" class="typing-status">...</div>
+                </div>
+                <div class="connection-status" id="conn-status"></div>
+            </header>
+
+            <div id="chat-feed" class="messages-feed">
+                <!-- Messages go here -->
+            </div>
+
+            <div id="reply-preview" class="reply-bar" style="display:none;">
+                <div class="reply-info">
+                    <span data-i18n="replying_to">Replying to</span> <b id="reply-to-name">...</b>
+                </div>
+                <button id="btn-cancel-reply" class="close-btn">✕</button>
+            </div>
+
+            <footer class="input-area">
+                <div class="input-capsule">
+                    <button id="btn-upload" class="action-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                            </path>
+                            <circle cx="12" cy="13" r="4"></circle>
+                        </svg>
+                    </button>
+                    <input id="msg-input" type="text" data-i18n-ph="type_msg" placeholder="Type a message..."
+                        autocomplete="off">
+                    <button id="btn-send" class="action-btn primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- UI LAYERS (OUTSIDE BLUR) -->
+
+    <!-- 1. LOGIN MODAL -->
+    <div id="auth-layer" class="overlay-full" style="display:none;">
+        <div class="login-card">
+            <h1>VORTEX</h1>
+            <p data-i18n="welcome_text">Welcome to the future of messaging</p>
+            <button id="btn-login-google" class="btn-auth">
+                <span data-i18n="login_google">Continue with Google</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. PROFILE MODAL -->
+    <div id="profile-layer" class="overlay-dim" style="display:none;">
+        <div class="modal-card">
+            <!-- Header Images -->
+            <div class="p-banner-box" id="p-banner-zone">
+                <img id="p-banner-img" src="">
+            </div>
+            <div class="p-avatar-box" id="p-avatar-zone">
+                <img id="p-avatar-img" src="">
+            </div>
+
+            <!-- View Mode -->
+            <div id="p-view-mode" class="p-content">
+                <div class="p-identity">
+                    <h2 id="p-name">Display Name</h2>
+                    <span id="p-nick">@username</span>
+                </div>
+
+                <div id="p-traits-row" class="traits-row"></div>
+
+                <div id="p-bio" class="bio-block">Bio text...</div>
+
+                <div class="links-section">
+                    <h4 data-i18n="links">Links</h4>
+                    <div id="p-links-list" class="links-list"></div>
+                </div>
+
+                <div id="me-controls" class="p-actions" style="display:none;">
+                    <button id="btn-edit-profile" class="btn-secondary" data-i18n="edit_profile">Edit Profile</button>
+                </div>
+            </div>
+
+            <!-- Edit Mode -->
+            <div id="p-edit-mode" class="p-content" style="display:none;">
+                <!-- Image Upload Section -->
+                <div class="form-group">
+                    <label>الصور</label>
+                    <div class="image-upload-section">
+                        <button type="button" id="btn-change-banner" class="btn-upload-img">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            تغيير صورة الغلاف
+                        </button>
+                        <button type="button" id="btn-change-avatar" class="btn-upload-img">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            تغيير الصورة الشخصية
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="name">Name</label>
+                    <input id="in-name" class="in-clean" placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="nickname">Nickname (@)</label>
+                    <input id="in-nick" class="in-clean" placeholder="@username">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="bio">Bio</label>
+                    <textarea id="in-bio" class="in-clean" rows="3"
+                        placeholder="اكتب نبذة عنك... يمكنك إضافة روابط وسيتم اكتشافها تلقائياً"></textarea>
+                    <small class="hint-text">💡 الروابط التي تضيفها هنا ستظهر تلقائياً في قسم الروابط</small>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="traits_select">Traits (Max 3)</label>
+                    <div id="traits-selector" class="traits-grid">
+                        <!-- Traits injected by JS -->
+                    </div>
+                </div>
+
+                <div class="edit-buttons">
+                    <button id="btn-save-profile" class="btn-primary" data-i18n="save">Save</button>
+                    <button id="btn-cancel-edit" class="btn-ghost" data-i18n="cancel">Cancel</button>
+                </div>
+
+                <hr style="border:0; border-top:1px solid #222; margin:20px 0;">
+
+                <div class="danger-zone">
+                    <button id="btn-logout" class="btn-danger" data-i18n="logout">Log Out</button>
+                    <button id="btn-delete-account" class="btn-danger-text" data-i18n="delete_account">Delete Account
+                        Permanently</button>
+                </div>
+            </div>
+
+            <button id="btn-close-profile" class="close-modal-btn" data-i18n="close">Close</button>
+        </div>
+    </div>
+
+    <!-- 3. SETTINGS MODAL -->
+    <div id="settings-layer" class="overlay-dim" style="display:none;">
+        <div class="modal-card small">
+            <h2 data-i18n="settings">Settings</h2>
+
+            <div class="st-section">
+                <label data-i18n="language">Language</label>
+                <div class="lang-grid">
+                    <button class="lang-btn" data-lang="ar">العربية</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                    <button class="lang-btn" data-lang="fr">Français</button>
+                    <button class="lang-btn" data-lang="ja">日本語</button>
+                </div>
+            </div>
+
+            <hr style="border:0; border-top:1px solid #222; margin:20px 0;">
+
+            <div class="st-section">
+                <label style="color: #ff3333; font-weight: 700;">⚠️ منطقة الخطر</label>
+                <button id="btn-delete-account-settings" class="btn-danger full" style="margin-top: 10px;">
+                    🗑️ حذف الحساب نهائياً
+                </button>
+                <small style="display: block; margin-top: 8px; color: #666; font-size: 11px;">
+                    سيتم حذف جميع بياناتك ورسائلك بشكل دائم
+                </small>
+            </div>
+
+            <button id="btn-close-settings" class="btn-primary full" data-i18n="done">Done</button>
+        </div>
+    </div>
+
+    <!-- 4. IMAGE PREVIEW OVERLAY -->
+    <div id="preview-layer" class="overlay-dim" style="display:none;">
+        <div class="preview-card">
+            <h3 data-i18n="send_image">Send Image?</h3>
+            <img id="upload-preview-img" src="">
+            <div class="preview-actions">
+                <button id="btn-confirm-upload" class="btn-primary" data-i18n="send">Send</button>
+                <button id="btn-cancel-upload" class="btn-ghost" data-i18n="cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. CONTEXT MENU -->
+    <div id="ctx-layer" class="overlay-transparent" style="display:none;">
+        <div id="ctx-menu" class="ctx-popup">
+            <button data-act="reply" data-i18n="reply">Reply</button>
+            <button data-act="view" data-i18n="view_profile">View Profile</button>
+            <button data-act="shame" data-i18n="shame">Shame</button>
+            <button data-act="delete" class="danger" style="display:none;" data-i18n="delete">Delete</button>
+        </div>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="f-chat" hidden accept="image/*">
+    <input type="file" id="f-avatar" hidden accept="image/*">
+    <input type="file" id="f-banner" hidden accept="image/*">
+
+    <script src="script.js"></script>
+</body>
+
+</html>
